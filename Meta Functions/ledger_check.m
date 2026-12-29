@@ -1,5 +1,6 @@
 function [C, summary] = ledger_check(dbname, table_name, opts)
 % LEDGER_CHECK  Check every source's batch ledger against its rows. Reports; fixes nothing.
+%   Created by: Claude (AI assistant) | Validated by user: no (marked 2026-12-29; code-only md5 in Common Wireless Simulator/claude_work/MARKERS_README.md)
 %
 %   [C, summary] = ledger_check()                       this computer's target
 %   [C, summary] = ledger_check(dbname, table_name)

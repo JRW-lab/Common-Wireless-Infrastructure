@@ -1,5 +1,6 @@
 function uid = new_batch_uid()
 % NEW_BATCH_UID  A random, unique identifier for one batch of frames.
+%   Created by: Claude (AI assistant) | Validated by user: no (marked 2026-12-29; code-only md5 in Common Wireless Simulator/claude_work/MARKERS_README.md)
 %
 %   uid = new_batch_uid()
 %

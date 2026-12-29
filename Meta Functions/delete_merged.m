@@ -1,5 +1,6 @@
 function n_deleted = delete_merged(conn, dbname, table_name, paramHash)
 % DELETE_MERGED  Delete one simulation point from every results source.
+%   Created by: Claude (AI assistant) | Validated by user: no (marked 2026-12-29; code-only md5 in Common Wireless Simulator/claude_work/MARKERS_README.md)
 %
 %   n_deleted = delete_merged(conn, dbname, table_name, paramHash)
 %

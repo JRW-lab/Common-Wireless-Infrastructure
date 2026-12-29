@@ -1,5 +1,6 @@
 function st = machine_stores(entry)
 % MACHINE_STORES  A computer's result stores, in priority order.
+%   Created by: Claude (AI assistant) | Validated by user: no (marked 2026-12-29; code-only md5 in Common Wireless Simulator/claude_work/MARKERS_README.md)
 %
 %   st = machine_stores(entry)
 %

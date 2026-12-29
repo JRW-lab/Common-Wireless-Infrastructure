@@ -1,5 +1,6 @@
 function [T, conn, ok, info] = load_merged(conn, dbname, table_name, hash_list, T_prev, maxWaitSeconds)
 % LOAD_MERGED  Load results from every registered source, merged by param_hash.
+%   Created by: Claude (AI assistant) | Validated by user: no (marked 2026-12-29; code-only md5 in Common Wireless Simulator/claude_work/MARKERS_README.md)
 %
 %   [T,conn,ok,info] = load_merged(conn,dbname,table_name,hash_list,T_prev)
 %   [T,conn,ok,info] = load_merged(...,maxWaitSeconds)

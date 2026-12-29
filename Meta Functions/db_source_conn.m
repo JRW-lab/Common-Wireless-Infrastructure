@@ -1,5 +1,6 @@
 function c = db_source_conn(s)
 % DB_SOURCE_CONN  A live connection to a registered results source, without retries.
+%   Created by: Claude (AI assistant) | Validated by user: no (marked 2026-12-29; code-only md5 in Common Wireless Simulator/claude_work/MARKERS_README.md)
 %
 %   c = db_source_conn(s)
 %

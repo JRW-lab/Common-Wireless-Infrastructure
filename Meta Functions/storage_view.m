@@ -1,5 +1,6 @@
 function V = storage_view(host)
 % STORAGE_VIEW  This computer's result stores as rows for the GUI's Storage panel.
+%   Created by: Claude (AI assistant) | Validated by user: no (marked 2026-12-29; code-only md5 in Common Wireless Simulator/claude_work/MARKERS_README.md)
 %
 %   V = storage_view()        this computer (COMPUTERNAME)
 %   V = storage_view(host)

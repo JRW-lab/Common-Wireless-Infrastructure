@@ -1,5 +1,6 @@
 function out = storage_apply(V, host)
 % STORAGE_APPLY  Save the GUI Storage panel's store list as this computer's stores.json.
+%   Created by: Claude (AI assistant) | Validated by user: no (marked 2026-12-29; code-only md5 in Common Wireless Simulator/claude_work/MARKERS_README.md)
 %
 %   out = storage_apply(V)        this computer (COMPUTERNAME)
 %   out = storage_apply(V, host)

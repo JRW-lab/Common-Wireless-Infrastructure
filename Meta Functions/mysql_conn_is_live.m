@@ -1,5 +1,6 @@
 function tf = mysql_conn_is_live(conn)
 %MYSQL_CONN_IS_LIVE  True only if the server still answers on this connection.
+%   Created by: Claude (AI assistant) | Validated by user: no (marked 2026-12-29; code-only md5 in Common Wireless Simulator/claude_work/MARKERS_README.md)
 %
 %   isopen(conn) is NOT sufficient. It inspects the client-side handle and
 %   knows nothing about the server having closed the connection underneath

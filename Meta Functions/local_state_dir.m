@@ -1,5 +1,6 @@
 function d = local_state_dir(varargin)
 % LOCAL_STATE_DIR  A per-user folder for this computer's local state, outside the synced tree.
+%   Created by: Claude (AI assistant) | Validated by user: no (marked 2026-12-29; code-only md5 in Common Wireless Simulator/claude_work/MARKERS_README.md)
 %
 %   d = local_state_dir()                    the CWS state folder
 %   d = local_state_dir('locks', host_id())  a subfolder (made if missing)

@@ -1,5 +1,6 @@
 function conn = mysql_ensure_conn(conn, dbname)
 % MYSQL_ENSURE_CONN Return a connection that can actually run a query.
+%   Created by: Claude (AI assistant) | Validated by user: no (marked 2026-12-29; code-only md5 in Common Wireless Simulator/claude_work/MARKERS_README.md)
 %
 %   conn = mysql_ensure_conn(conn, dbname)
 %

@@ -1,5 +1,6 @@
 function test_mysql_concurrency(varargin)
 % TEST_MYSQL_CONCURRENCY Regression test for mysql_write's lost-update race.
+%   Created by: Claude (AI assistant) | Validated by user: no (marked 2026-12-29; code-only md5 in Common Wireless Simulator/claude_work/MARKERS_README.md)
 %
 %   test_mysql_concurrency
 %   test_mysql_concurrency('nBatches',N)  batches per worker, default 150

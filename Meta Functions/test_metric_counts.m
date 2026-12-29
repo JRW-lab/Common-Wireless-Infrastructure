@@ -1,5 +1,6 @@
 function test_metric_counts(varargin)
 %TEST_METRIC_COUNTS  Regression test for per-metric sample counts.
+%   Created by: Claude (AI assistant) | Validated by user: no (marked 2026-12-29; code-only md5 in Common Wireless Simulator/claude_work/MARKERS_README.md)
 %
 %   test_metric_counts                 single-process scenarios
 %   test_metric_counts('concurrent',N) also two OS processes racing, one

@@ -1,5 +1,6 @@
 function [L, info] = ledger_records(dbname, table_name, hashes, with_archive)
 % LEDGER_RECORDS  Batch records of some points from every results source.
+%   Created by: Claude (AI assistant) | Validated by user: no (marked 2026-12-29; code-only md5 in Common Wireless Simulator/claude_work/MARKERS_README.md)
 %
 %   [L, info] = ledger_records(dbname, table_name, hashes)
 %   [L, info] = ledger_records(dbname, table_name, hashes, true)   + archived

@@ -1,5 +1,6 @@
 function tf = mysql_is_permanent_failure(ME)
 % MYSQL_IS_PERMANENT_FAILURE True for database errors that waiting cannot fix.
+%   Created by: Claude (AI assistant) | Validated by user: no (marked 2026-12-29; code-only md5 in Common Wireless Simulator/claude_work/MARKERS_README.md)
 %
 %   tf = mysql_is_permanent_failure(ME)
 %

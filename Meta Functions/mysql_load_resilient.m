@@ -1,5 +1,6 @@
 function [T, conn, ok] = mysql_load_resilient(conn, dbname, table_name, hash_list, T_prev, maxWaitSeconds)
 % MYSQL_LOAD_RESILIENT Load results, waiting out a lost connection.
+%   Created by: Claude (AI assistant) | Validated by user: no (marked 2026-12-29; code-only md5 in Common Wireless Simulator/claude_work/MARKERS_README.md)
 %
 %   [T,conn,ok] = mysql_load_resilient(conn,dbname,table_name,hash_list,T_prev)
 %   [T,conn,ok] = mysql_load_resilient(...,maxWaitSeconds)

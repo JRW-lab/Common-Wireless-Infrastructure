@@ -1,5 +1,6 @@
 function store_flush(which)
 % STORE_FLUSH  Refresh this computer's SQLite snapshots and Excel mirrors now.
+%   Created by: Claude (AI assistant) | Validated by user: no (marked 2026-12-29; code-only md5 in Common Wireless Simulator/claude_work/MARKERS_README.md)
 %
 %   store_flush()          SQLite snapshots and Excel mirrors
 %   store_flush("excel")   Excel mirrors only (the GUI's Refresh Excel button)

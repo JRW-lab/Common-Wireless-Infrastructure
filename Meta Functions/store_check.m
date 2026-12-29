@@ -1,5 +1,6 @@
 function r = store_check(mirror, mode)
 % STORE_CHECK  Compare one of this computer's mirrors with its primary store.
+%   Created by: Claude (AI assistant) | Validated by user: no (marked 2026-12-29; code-only md5 in Common Wireless Simulator/claude_work/MARKERS_README.md)
 %
 %   r = store_check(mirror)           full comparison
 %   r = store_check(mirror, "quick")  ledger batch count and frame sum only

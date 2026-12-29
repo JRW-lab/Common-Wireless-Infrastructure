@@ -1,5 +1,6 @@
 function src = db_sources(dbname, table_name)
 % DB_SOURCES  Results sources that readers merge, with the caller's own first.
+%   Created by: Claude (AI assistant) | Validated by user: no (marked 2026-12-29; code-only md5 in Common Wireless Simulator/claude_work/MARKERS_README.md)
 %
 %   src = db_sources(dbname, table_name)
 %

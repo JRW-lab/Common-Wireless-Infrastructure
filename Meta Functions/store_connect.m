@@ -1,5 +1,6 @@
 function conn = store_connect(tgt)
 % STORE_CONNECT  Open this computer's primary results store for writing.
+%   Created by: Claude (AI assistant) | Validated by user: no (marked 2026-12-29; code-only md5 in Common Wireless Simulator/claude_work/MARKERS_README.md)
 %
 %   conn = store_connect(tgt)
 %

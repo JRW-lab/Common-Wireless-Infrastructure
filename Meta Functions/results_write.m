@@ -1,5 +1,6 @@
 function status = results_write(conn, table_name, parameters, new_frames, metrics_add, opts)
 % RESULTS_WRITE  Write one batch of frames to this computer's result stores.
+%   Created by: Claude (AI assistant) | Validated by user: no (marked 2026-12-29; code-only md5 in Common Wireless Simulator/claude_work/MARKERS_README.md)
 %
 %   status = results_write(conn, table_name, parameters, new_frames, metrics_add, opts)
 %

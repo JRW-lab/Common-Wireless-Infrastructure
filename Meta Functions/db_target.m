@@ -1,5 +1,6 @@
 function t = db_target()
 % DB_TARGET  The results database this machine writes to.
+%   Created by: Claude (AI assistant) | Validated by user: no (marked 2026-12-29; code-only md5 in Common Wireless Simulator/claude_work/MARKERS_README.md)
 %
 %   t = db_target()
 %

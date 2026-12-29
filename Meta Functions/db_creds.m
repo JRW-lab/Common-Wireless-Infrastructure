@@ -1,5 +1,6 @@
 function creds = db_creds(dbname, base)
 % DB_CREDS  Server and credentials for a results database.
+%   Created by: Claude (AI assistant) | Validated by user: no (marked 2026-12-29; code-only md5 in Common Wireless Simulator/claude_work/MARKERS_README.md)
 %
 %   creds = db_creds(dbname)
 %   creds = db_creds(dbname, base)

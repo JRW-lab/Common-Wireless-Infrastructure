@@ -1,5 +1,6 @@
 function T = mem_merge(T, batch)
 % MEM_MERGE  Add one batch to an exploration run's in-memory results table.
+%   Created by: Claude (AI assistant) | Validated by user: no (marked 2026-12-29; code-only md5 in Common Wireless Simulator/claude_work/MARKERS_README.md)
 %
 %   T = mem_merge(T, batch)
 %

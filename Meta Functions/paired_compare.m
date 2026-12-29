@@ -1,5 +1,6 @@
 function r = paired_compare(hashA, hashB, metric, opts)
 % PAIRED_COMPARE  Compare two configurations on the frames they share (common random numbers).
+%   Created by: Claude (AI assistant) | Validated by user: no (marked 2026-12-29; code-only md5 in Common Wireless Simulator/claude_work/MARKERS_README.md)
 %
 %   r = paired_compare(hashA, hashB, metric)
 %   r = paired_compare(hashA, hashB, metric, opts)

@@ -1,5 +1,6 @@
 function n_behind = mirrors_quick_check()
 % MIRRORS_QUICK_CHECK  Mark this computer's mirrors stale when they have fallen behind the primary.
+%   Created by: Claude (AI assistant) | Validated by user: no (marked 2026-12-29; code-only md5 in Common Wireless Simulator/claude_work/MARKERS_README.md)
 %
 %   n_behind = mirrors_quick_check()
 %

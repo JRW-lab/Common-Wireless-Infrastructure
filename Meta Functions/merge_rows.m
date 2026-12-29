@@ -1,5 +1,6 @@
 function row = merge_rows(rows)
 % MERGE_ROWS  Combine result rows that share a param_hash into one row.
+%   Created by: Claude (AI assistant) | Validated by user: no (marked 2026-12-29; code-only md5 in Common Wireless Simulator/claude_work/MARKERS_README.md)
 %
 %   row = merge_rows(rows)
 %

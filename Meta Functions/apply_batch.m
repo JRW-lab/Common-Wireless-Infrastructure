@@ -1,5 +1,6 @@
 function [metrics, metrics_n, aux] = apply_batch(old, N_total, metrics_add, metrics_n_add, aux_delta)
 % APPLY_BATCH  Blend one batch into a results row: the single merge rule of every store.
+%   Created by: Claude (AI assistant) | Validated by user: no (marked 2026-12-29; code-only md5 in Common Wireless Simulator/claude_work/MARKERS_README.md)
 %
 %   [metrics, metrics_n, aux] = apply_batch(old, N_total, metrics_add, metrics_n_add, aux_delta)
 %

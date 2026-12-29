@@ -1,5 +1,6 @@
 function [conn, ok] = mysql_wait_for_conn(conn, dbname, maxWaitSeconds)
 % MYSQL_WAIT_FOR_CONN Block until the database is reachable again.
+%   Created by: Claude (AI assistant) | Validated by user: no (marked 2026-12-29; code-only md5 in Common Wireless Simulator/claude_work/MARKERS_README.md)
 %
 %   [conn,ok] = mysql_wait_for_conn(conn,dbname)
 %   [conn,ok] = mysql_wait_for_conn(conn,dbname,maxWaitSeconds)

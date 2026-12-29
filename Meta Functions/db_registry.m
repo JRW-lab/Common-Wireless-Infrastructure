@@ -1,5 +1,6 @@
 function reg = db_registry()
 % DB_REGISTRY  The results-source registry, db_sources.json, as a struct array.
+%   Created by: Claude (AI assistant) | Validated by user: no (marked 2026-12-29; code-only md5 in Common Wireless Simulator/claude_work/MARKERS_README.md)
 %
 %   reg = db_registry()
 %

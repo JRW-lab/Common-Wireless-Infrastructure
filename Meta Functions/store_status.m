@@ -1,5 +1,6 @@
 function S = store_status(writer, key, entry)
 % STORE_STATUS  Read, or update, a computer's mirror status file.
+%   Created by: Claude (AI assistant) | Validated by user: no (marked 2026-12-29; code-only md5 in Common Wireless Simulator/claude_work/MARKERS_README.md)
 %
 %   S = store_status(writer)              read Results/<writer>/store_status.json
 %   S = store_status(writer, key, entry)  set (entry a struct) or clear (entry [])

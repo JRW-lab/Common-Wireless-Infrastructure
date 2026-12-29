@@ -1,5 +1,6 @@
 function r = store_resync(mirror)
 % STORE_RESYNC  Rebuild one of this computer's mirrors from its primary, then check it.
+%   Created by: Claude (AI assistant) | Validated by user: no (marked 2026-12-29; code-only md5 in Common Wireless Simulator/claude_work/MARKERS_README.md)
 %
 %   r = store_resync(mirror)   mirror: a machine_stores element (priority >= 2)
 %

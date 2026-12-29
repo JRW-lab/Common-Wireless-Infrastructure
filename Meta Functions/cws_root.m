@@ -1,5 +1,6 @@
 function r = cws_root()
 % CWS_ROOT  The Common Wireless Simulator folder, wherever the repository was cloned.
+%   Created by: Claude (AI assistant) | Validated by user: no (marked 2026-12-29; code-only md5 in Common Wireless Simulator/claude_work/MARKERS_README.md)
 %
 %   r = cws_root()
 %

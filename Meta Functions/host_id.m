@@ -1,5 +1,6 @@
 function h = host_id()
 % HOST_ID  This computer's name as the results registry knows it (Windows and Linux).
+%   Created by: Claude (AI assistant) | Validated by user: no (marked 2026-12-29; code-only md5 in Common Wireless Simulator/claude_work/MARKERS_README.md)
 %
 %   h = host_id()
 %

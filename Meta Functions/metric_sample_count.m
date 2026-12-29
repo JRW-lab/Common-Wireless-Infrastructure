@@ -1,5 +1,6 @@
 function n = metric_sample_count(row, metric, stage)
 %METRIC_SAMPLE_COUNT  Samples behind each metric of a stored result row.
+%   Created by: Claude (AI assistant) | Validated by user: no (marked 2026-12-29; code-only md5 in Common Wireless Simulator/claude_work/MARKERS_README.md)
 %
 %   n = metric_sample_count(row)
 %       struct, one field per metric on the row -> its sample count.

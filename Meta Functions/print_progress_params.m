@@ -3,6 +3,7 @@ function print_progress_params(d)
 % PVP-IPFM's Functions/updateProgressBar.m: clears the screen, lists every
 % currently-active simulation parameter as "Display Name = value unit",
 % then a text progress bar underneath.
+% Created by: Claude (AI assistant) | Validated by user: no (marked 2026-12-29; code-only md5 in Common Wireless Simulator/claude_work/MARKERS_README.md)
 %
 % d is the raw progress-callback struct sim_head.m sends via its
 % progress_fcn (a copy of the current point's `parameters` struct plus a

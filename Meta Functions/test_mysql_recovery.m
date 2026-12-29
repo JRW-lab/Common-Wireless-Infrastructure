@@ -1,5 +1,6 @@
 function test_mysql_recovery(dbname)
 % TEST_MYSQL_RECOVERY Regression test for connection-loss recovery.
+%   Created by: Claude (AI assistant) | Validated by user: no (marked 2026-12-29; code-only md5 in Common Wireless Simulator/claude_work/MARKERS_README.md)
 %
 %   test_mysql_recovery
 %   test_mysql_recovery(dbname)
