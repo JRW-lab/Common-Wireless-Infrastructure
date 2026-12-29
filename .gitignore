@@ -17,3 +17,8 @@ scratchpad/
 
 # Local MySQL credentials - machine-specific, never commit
 mysql_local.json
+
+# Claude's working files (user decision 2026-12-29); not published.
+claude_work/
+# Pointer listing files moved out of the repository.
+MOVED.md
