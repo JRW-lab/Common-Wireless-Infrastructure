@@ -13,7 +13,7 @@ classdef WirelessSimulator < matlab.apps.AppBase
             'Each point is judged by its stored value of the metric on the right after every save; ' ...
             'a point with no data yet starts on the high-rate count. Not available with a Runtime statistic.']
         % Every statistic the Statistic dropdown can offer; updateStatisticItems narrows it per profile
-        AllStatistics = {'BER', 'SER', 'FER', 'Thr', 'Thr_coded', 'Thr_coded_cw', 'BER_info', 'FER_info', 'CWER', 'LDPC_conv', 'RX_iters', 'recon_mse', 'recon_mse_r1', 'Runtime: estimator', 'Runtime: Hhat reconstruction', 'Runtime: estimator + Hhat', 'Runtime: estimator per call', 'Runtime: detector'}
+        AllStatistics = {'BER', 'SER', 'FER', 'Thr', 'Thr_coded', 'Thr_coded_cw', 'BER_info', 'FER_info', 'CWER', 'LDPC_conv', 'RX_iters', 'recon_mse', 'recon_mse_r1', 'Runtime: estimator', 'Runtime: Hhat reconstruction', 'Runtime: estimator + Hhat', 'Runtime: estimator per call', 'Runtime: detector', 'PAPR: median', 'PAPR: 99.9th percentile'}
     end
 
     % Internal state (not UI components)
@@ -51,6 +51,8 @@ classdef WirelessSimulator < matlab.apps.AppBase
         IterativelyRenderCheckBox        matlab.ui.control.CheckBox
         DeleteSelectedConfigsCheckBox    matlab.ui.control.CheckBox
         DontSaveCheckBox                 matlab.ui.control.CheckBox
+        SwarmCheckBox                    matlab.ui.control.CheckBox
+        SwarmWorkersEditField            matlab.ui.control.NumericEditField
 
         % Storage card
         StoragePanel                     matlab.ui.container.Panel
@@ -721,15 +723,25 @@ classdef WirelessSimulator < matlab.apps.AppBase
 
         function tf = isCostStatistic(app)
             % A cost statistic is measured by the project's cost_head.m,
-            % never read from the results table.
+            % never read from the results table; a PAPR statistic likewise
+            % by papr_head.m (it is a transmit-side measurement).
             v = string(app.FigureStatisticDropDown.Value);
-            tf = startsWith(v, "Runtime:") || startsWith(v, "FLOPs:");
+            tf = startsWith(v, "Runtime:") || startsWith(v, "FLOPs:") || isPaprStatistic(app);
+        end
+
+        function tf = isPaprStatistic(app)
+            % "PAPR: ..." entries go to papr_head.m instead of cost_head.m.
+            tf = startsWith(string(app.FigureStatisticDropDown.Value), "PAPR:");
         end
 
         function runCostPipeline(app, measure)
             % measure=true times the selected profile (Simulate);
             % measure=false renders its newest saved measurement
             % (Generate Figure).
+            if isPaprStatistic(app)
+                runPaprPipeline(app, measure);
+                return;
+            end
             if exist('cost_head', 'file') ~= 2
                 uialert(app.UIFigure, ['This project has no cost_head.m, so ' ...
                     'runtime cannot be measured here. Choose a performance ' ...
@@ -769,6 +781,42 @@ classdef WirelessSimulator < matlab.apps.AppBase
             end
         end
 
+        function runPaprPipeline(app, measure)
+            % measure=true measures the selected profile's transmit PAPR
+            % over Number of Trials frames per point (Simulate);
+            % measure=false renders its newest saved measurement
+            % (Generate Figure). Parallelization does not matter here.
+            if exist('papr_head', 'file') ~= 2
+                uialert(app.UIFigure, 'This project has no papr_head.m, so PAPR cannot be measured here.', ...
+                    'PAPR not available', 'Icon', 'warning');
+                return;
+            end
+            settings = buildSettings(app);
+            settings.use_parallel = false;
+            if measure
+                settings.num_frames = app.NumberofTrialsEditField.Value;
+            else
+                settings.num_frames = 0;
+            end
+            settings.status_fcn = @(msg, frac) costStatus(app, msg, frac);
+            setProgressFraction(app, 0);
+            app.StatusLine2Label.Text = '';
+            if measure
+                setStatus(app, "Measuring transmit PAPR...", false);
+            else
+                setStatus(app, "Rendering saved PAPR measurement...", false);
+            end
+            try
+                papr_head(settings);
+                setProgressFraction(app, 1);
+                setStatus(app, "PAPR figure generated.", false);
+            catch ME
+                setProgressFraction(app, 0);
+                setStatus(app, "Error - see error dialog for full details.", true);
+                showErrorDialog(app, ME);
+            end
+        end
+
         function costStatus(app, msg, frac)
             try
                 app.StatusLine2Label.Text = char(msg);
@@ -788,7 +836,7 @@ classdef WirelessSimulator < matlab.apps.AppBase
                 % RUNTIME MUST NOT BE MEASURED IN PARALLEL. Workers share
                 % the cores being timed, so every number would include
                 % the other workers' load. Stop before anything runs.
-                if app.ParallelizationCheckBox.Value
+                if app.ParallelizationCheckBox.Value && ~isPaprStatistic(app)
                     uialert(app.UIFigure, ['Runtime is measured back to back in ' ...
                         'a single process. Parallel workers would compete for ' ...
                         'the cores being timed and contaminate every number. ' ...
@@ -802,6 +850,11 @@ classdef WirelessSimulator < matlab.apps.AppBase
                 else
                     runCostPipeline(app, true);
                 end
+                return;
+            end
+            % Worker swarm: detached workers do the run; this GUI only launches, shows or stops them
+            if app.SwarmCheckBox.Value
+                runSwarm(app);
                 return;
             end
             settings = buildSettings(app);
@@ -838,6 +891,90 @@ classdef WirelessSimulator < matlab.apps.AppBase
 
             % The run may have flagged a mirror or refreshed the Excel mirror
             refreshStorage(app);
+        end
+
+        %% Worker swarm (2026-10-26; CWS notes/swarm_NOTES.md)
+
+        function runSwarm(app)
+            % Launch a swarm of detached workers on the selected profile,
+            % or, when this computer already runs one on it, show its
+            % workers and offer to stop them. The workers outlive the GUI;
+            % each covers the whole profile and picks the neediest point
+            % every round (swarm_worker.m), so swarms on other computers
+            % share the work through the merged frame counts.
+            name = string(app.AllProfileNames{app.ProfileListBox.Value});
+            if app.DontSaveCheckBox.Value || app.DeleteSelectedConfigsCheckBox.Value
+                uialert(app.UIFigure, ['A swarm always saves and never deletes configs. Untick ' ...
+                    '"Don''t save" and "Delete Selected Configs" first.'], 'Worker swarm', 'Icon', 'warning');
+                return;
+            end
+            try
+                % A swarm already running here on this profile: show it, offer Stop
+                info = swarm_control("plan", name, app.SwarmWorkersEditField.Value);
+                if ~isempty(info.running)
+                    rows = swarm_control("status", name);
+                    live = rows(rows.state == "RUNNING", :);
+                    lines = compose("%s  %s  %s", live.name, live.mem, live.last_line);
+                    pick = uiconfirm(app.UIFigure, sprintf('%d workers are running on this profile:\n\n%s', ...
+                        height(live), strjoin(lines, newline)), 'Worker swarm running', ...
+                        'Options', {'Stop swarm', 'Keep running'}, 'DefaultOption', 2, 'CancelOption', 2);
+                    if pick == "Stop swarm"
+                        swarm_control("stop", name);
+                        setStatus(app, sprintf("Stopped %d swarm workers. Their saved frames are kept.", height(live)), false);
+                    else
+                        setStatus(app, sprintf("Swarm running: %d workers on this computer.", height(live)), false);
+                    end
+                    return;
+                end
+
+                % Target: the Frames per point card, as a normal run would use it
+                opts = struct('target', app.NumberofTrialsEditField.Value);
+                if app.FrameSplitCheckBox.Value
+                    opts.split = struct('metric', string(app.FrameSplitMetricDropDown.Value), ...
+                        'threshold', app.FrameSplitThresholdEditField.Value, ...
+                        'low', app.FramesLowBerEditField.Value, 'high', app.FramesHighBerEditField.Value);
+                    tgtTxt = sprintf('%d or %d frames per point by error rate', opts.split.high, opts.split.low);
+                else
+                    tgtTxt = sprintf('%d frames per point', opts.target);
+                end
+
+                % Confirm: workers, memory, anything else already running here
+                n = app.SwarmWorkersEditField.Value;
+                msg = sprintf(['Launch %d detached workers on "%s", to %s?\n\nThey keep running after the GUI ' ...
+                    'or MATLAB closes. Press Simulate again with Worker swarm ticked to see them or stop them.'], ...
+                    info.n_allowed, name, tgtTxt);
+                if info.n_allowed < n
+                    msg = msg + sprintf('\n\nOnly %d of %d fit in the %.1f GB of free memory.', info.n_allowed, n, info.free_gb);
+                end
+                if ~isempty(info.other)
+                    msg = msg + sprintf('\n\nAlso running here: %s.', strjoin(info.other, ', '));
+                end
+                if info.n_allowed < 1
+                    uialert(app.UIFigure, sprintf('Not enough free memory for a worker (%.1f GB free).', info.free_gb), 'Worker swarm');
+                    return;
+                end
+                if uiconfirm(app.UIFigure, msg, 'Worker swarm', 'Options', {'Launch', 'Cancel'}, ...
+                        'DefaultOption', 1, 'CancelOption', 2) ~= "Launch"
+                    return;
+                end
+
+                % Launch
+                setStatus(app, "Launching swarm...", false);
+                res = swarm_control("start", name, n, opts);
+                setStatus(app, sprintf("Swarm launched: %d workers on this computer (logs in Logs/worker_stdout).", res.n), false);
+            catch ME
+                setStatus(app, "Swarm error - see error dialog.", true);
+                showErrorDialog(app, ME);
+            end
+        end
+
+        function SwarmCheckBoxValueChanged(app, ~)
+            % Simulate's label says what it will do.
+            if app.SwarmCheckBox.Value
+                app.SimulateButton.Text = 'Swarm';
+            else
+                app.SimulateButton.Text = 'Simulate';
+            end
         end
 
         function GenerateFigureButtonPushed(app, ~)
@@ -1000,7 +1137,7 @@ classdef WirelessSimulator < matlab.apps.AppBase
 
             app.DeleteSelectedConfigsCheckBox = uicheckbox(app.RunPanel);
             app.DeleteSelectedConfigsCheckBox.Text = 'Delete Selected Configs';
-            app.DeleteSelectedConfigsCheckBox.Position = [8 12 220 22];
+            app.DeleteSelectedConfigsCheckBox.Position = [8 12 150 22];
             app.DeleteSelectedConfigsCheckBox.Value = false;
             app.DeleteSelectedConfigsCheckBox.Tooltip = 'Erase and re-simulate any configs flagged in the profile''s delete_configs list.';
 
@@ -1011,6 +1148,29 @@ classdef WirelessSimulator < matlab.apps.AppBase
             app.DontSaveCheckBox.Value = false;
             app.DontSaveCheckBox.Tooltip = ['Simulate and draw the figure from this run''s frames only, and save nothing: ' ...
                 'no results store, mirror, Excel or frame log. Can''t be combined with Delete Selected Configs.'];
+
+            % Worker swarm (2026-10-26): Simulate launches detached workers instead; only where the project has swarm_control.m
+            app.SwarmCheckBox = uicheckbox(app.RunPanel);
+            app.SwarmCheckBox.Text = 'Worker swarm';
+            app.SwarmCheckBox.Position = [160 12 100 22];
+            app.SwarmCheckBox.Value = false;
+            app.SwarmCheckBox.ValueChangedFcn = createCallbackFcn(app, @SwarmCheckBoxValueChanged, true);
+            app.SwarmCheckBox.Tooltip = ['Simulate launches this many independent workers on this computer instead of running here. ' ...
+                'They keep running after the GUI or MATLAB closes, each always takes the point with the fewest frames ' ...
+                '(counted over every computer), and they stop at the Frames per point target. ' ...
+                'Simulate again with this ticked to see or stop them.'];
+
+            app.SwarmWorkersEditField = uieditfield(app.RunPanel, 'numeric');
+            app.SwarmWorkersEditField.Position = [262 12 42 22];
+            app.SwarmWorkersEditField.Limits = [1 8];
+            app.SwarmWorkersEditField.RoundFractionalValues = 'on';
+            app.SwarmWorkersEditField.Value = 4;
+            app.SwarmWorkersEditField.Tooltip = 'Workers in the swarm on this computer (each needs about 2.5 GB of memory).';
+            if exist('swarm_control', 'file') ~= 2
+                app.SwarmCheckBox.Enable = 'off';
+                app.SwarmWorkersEditField.Enable = 'off';
+                app.SwarmCheckBox.Tooltip = 'This project has no swarm_control.m, so worker swarms are not available here.';
+            end
 
             %% Storage card
             app.StoragePanel = uipanel(app.UIFigure);
@@ -1160,7 +1320,7 @@ classdef WirelessSimulator < matlab.apps.AppBase
             app.FigureStatisticDropDown.Items = app.AllStatistics;
             app.FigureStatisticDropDown.Value = 'BER';
             app.FigureStatisticDropDown.ValueChangedFcn = createCallbackFcn(app, @FigureStatisticDropDownValueChanged, true);
-            app.FigureStatisticDropDown.Tooltip = 'Which metric to plot. Since 2026-10-07 this is the only source - profiles no longer carry a data_type. Runtime entries are measured back to back by cost_head.m (Simulate times Number of Trials frames per point, Parallelization must be off; Generate Figure shows the newest saved measurement).';
+            app.FigureStatisticDropDown.Tooltip = 'Which metric to plot. Since 2026-10-07 this is the only source - profiles no longer carry a data_type. Runtime entries are measured back to back by cost_head.m (Simulate times Number of Trials frames per point, Parallelization must be off; Generate Figure shows the newest saved measurement). PAPR entries are the transmit waveform''s PAPR, measured by papr_head.m (Simulate measures Number of Trials frames per point; Generate Figure shows the newest saved measurement).';
 
             app.VisualizationTypeDropDownLabel = uilabel(app.OutputPanel);
             app.VisualizationTypeDropDownLabel.HorizontalAlignment = 'right';
